@@ -20,3 +20,6 @@ keybind = ctrl+alt+p=text:\x1b\x10
 # diagnostic navigation).
 keybind = ctrl+,=unbind
 
+
+# Copy selections to the system clipboard as well as the primary selection.
+copy-on-select = both
