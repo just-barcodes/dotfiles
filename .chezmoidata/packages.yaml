@@ -295,6 +295,8 @@ packages:
         - bruno-bin # API client (postman alternative)
         - stably-orca-bin # Orca agentic coding IDE; CLI symlinked as ~/.local/bin/orca-ide
         - claude-code # Claude Code CLI; /usr/bin wrapper sets DISABLE_UPDATES=1, pacman owns updates
+        - antigravity # Google Antigravity 2.0 agent orchestration app; official tarball repackaged
+        - antigravity-cli # Google Antigravity CLI (agy)
         - choosenim # nim toolchain installer
         - coder-bin # coder.com remote dev env CLI
         - podman-tui-bin # podman TUI
