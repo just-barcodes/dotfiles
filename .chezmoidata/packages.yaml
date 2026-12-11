@@ -231,6 +231,8 @@ packages:
         - whois
         - iperf3 # network throughput testing
         - sshfs # mount remote dirs over SSH
+        - graphviz # dot, graph rendering
+        - qpdf # PDF split/merge/transform CLI
       intel-gpu:
         - vulkan-intel # Vulkan ICD for Intel iGPU; without it vulkan-icd-loader finds no device
         - vulkan-tools # vulkaninfo, to verify the ICD
@@ -294,7 +296,6 @@ packages:
         - headlamp-bin # kubernetes manage gui
         - bruno-bin # API client (postman alternative)
         - stably-orca-bin # Orca agentic coding IDE; CLI symlinked as ~/.local/bin/orca-ide
-        - claude-code # Claude Code CLI; /usr/bin wrapper sets DISABLE_UPDATES=1, pacman owns updates
         - antigravity # Google Antigravity 2.0 agent orchestration app; official tarball repackaged
         - antigravity-cli # Google Antigravity CLI (agy)
         - choosenim # nim toolchain installer

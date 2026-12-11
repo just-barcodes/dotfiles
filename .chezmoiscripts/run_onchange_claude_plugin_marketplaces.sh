@@ -36,3 +36,4 @@ ensure_plugin() {
 
 ensure_marketplace bfinster https://github.com/bdfinst/agentic-dev-team
 ensure_plugin dev-team@bfinster
+ensure_plugin security-assessment@bfinster

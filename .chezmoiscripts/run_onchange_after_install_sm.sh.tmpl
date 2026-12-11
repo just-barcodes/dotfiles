@@ -1,0 +1,25 @@
+#!/bin/bash
+# Install sm (agentic sessions manager) to ~/.local/bin and enable its user
+# service (dot_config/systemd/user/sm.service). The Claude hooks in
+# dot_claude/modify_settings.json.tmpl and the walker agents menu call it.
+# An existing binary is left alone, so a local `task install` build survives.
+# Needs go (misepick, or any go on PATH); skipped without it.
+
+set -euo pipefail
+
+{{ if (dig "agentvm" false .) -}}
+echo "Agent VM: skipping sm"; exit 0
+{{ end -}}
+
+export PATH="$HOME/.local/share/mise/shims:$PATH"
+
+if [ ! -x "$HOME/.local/bin/sm" ]; then
+	if ! command -v go >/dev/null 2>&1; then
+		echo "go not found; skipping sm install (pick go with misepick, then re-apply)"
+		exit 0
+	fi
+	GOBIN="$HOME/.local/bin" go install github.com/just-barcodes/agentic-sessions-manager/cmd/sm@latest
+fi
+
+systemctl --user daemon-reload
+systemctl --user enable --now sm.service

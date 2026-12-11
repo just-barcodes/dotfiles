@@ -14,6 +14,7 @@ renovate.json
 # Orca rewrites ~/.claude/settings.json with its own hooks on the agent VMs,
 # and `sm hook` does not exist there.
 .claude/settings.json
+.config/systemd/user/sm.service
 {{ end }}
 {{ if (dig "headless" false .) }}
 .config/ghostty
