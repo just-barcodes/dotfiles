@@ -3,10 +3,10 @@ Description=Kanata keyboard remapper
 Documentation=https://github.com/jtroo/kanata
 
 [Service]
-Environment=PATH=/usr/local/bin:/usr/local/sbin:/usr/bin:/bin:$HOME/.cargo/bin
-Environment=DISPLAY=:0
+# Not enabled by default: needs the input and uinput groups plus a udev rule
+# (see BOOTSTRAP.md, known gaps).
 Type=simple
-ExecStart=/usr/bin/sh -c 'exec $$(which kanata) --cfg $${HOME}/.config/kanata/config.kbd'
+ExecStart=/usr/bin/kanata --cfg %h/.config/kanata/config.kbd
 Restart=no
 
 [Install]
