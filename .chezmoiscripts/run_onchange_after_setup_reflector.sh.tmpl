@@ -33,6 +33,26 @@ if [ "$(cat "$DST" 2>/dev/null)" != "$CONFIG" ]; then
 	echo "mirrorlist refreshed"
 fi
 
+# The weekly timer is Persistent, so a missed run fires right after a wake or
+# boot, when the network may not be up yet; the service then fails once and the
+# mirrorlist stays stale for another week. Retry a few times instead.
+DROPIN='# Managed by chezmoi: .chezmoiscripts/run_onchange_after_setup_reflector.sh.tmpl
+[Unit]
+StartLimitIntervalSec=30min
+StartLimitBurst=5
+
+[Service]
+Restart=on-failure
+RestartSec=2min'
+
+DROPIN_DST=/etc/systemd/system/reflector.service.d/retry.conf
+if [ "$(cat "$DROPIN_DST" 2>/dev/null)" != "$DROPIN" ]; then
+	sudo mkdir -p "$(dirname "$DROPIN_DST")"
+	printf '%s\n' "$DROPIN" | sudo tee "$DROPIN_DST" >/dev/null
+	sudo systemctl daemon-reload
+	echo "installed $DROPIN_DST"
+fi
+
 if ! systemctl is-enabled --quiet reflector.timer 2>/dev/null; then
 	sudo systemctl enable --now reflector.timer
 	echo "reflector.timer enabled"
