@@ -18,7 +18,7 @@
 #     node, npm, terraform, helm, kubectl, argocd, direnv, opencode, age, sops,
 #     uv, gh, neovim (Debian only), shellcheck, bat, yq, atuin.
 #   - `tree-sitter-cli` is intentionally NOT in mise — the prebuilt binary
-#     requires a recent glibc. Pacman ships it; apt extensive builds it with cargo.
+#     requires a recent glibc. Pacman ships it (core); apt extensive builds it with cargo.
 
 profiles:
   desktop: [grub, nvidia]
@@ -56,6 +56,7 @@ packages:
         - fzf
         - fd
         - ripgrep # rg, nvim grep picker
+        - tree-sitter-cli # nvim-treesitter (main branch) builds parsers with it
         - jq
         - starship # shell prompt
         - chezmoi
@@ -169,7 +170,6 @@ packages:
         - ansible
         - bind # dig, host, nslookup (provides dnsutils)
         - television # fuzzy finder TUI (tv)
-        - tree-sitter-cli # parser generator, nvim-treesitter
         - trivy # container/IaC vulnerability scanner
         - gitleaks # git secret scanner
         - worktrunk # git worktree manager for parallel agents

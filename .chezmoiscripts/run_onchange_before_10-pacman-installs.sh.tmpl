@@ -9,6 +9,9 @@ set -euo pipefail
 echo "Not running arch... exiting"
 exit 0
 {{ end -}}
+{{ if (dig "headless" false .) -}}
+echo "Headless host: skipping package installs"; exit 0
+{{ end -}}
 
 {{- $machine := dig "machine" "" . -}}
 {{- if eq $machine "" -}}

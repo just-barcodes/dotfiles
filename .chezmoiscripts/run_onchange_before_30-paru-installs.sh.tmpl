@@ -9,11 +9,20 @@ set -euo pipefail
 echo "Not running arch... exiting"
 exit 0
 {{ end -}}
+{{ if (dig "headless" false .) -}}
+echo "Headless host: skipping package installs"; exit 0
+{{ end -}}
+
+{{- /* same profile handling as the pacman script: groups named in `profiles:` only install for the matching machine */ -}}
+{{- $machine := dig "machine" "" . -}}
+{{- $profileGroups := list -}}
+{{- range $_, $groups := .profiles }}{{ $profileGroups = concat $profileGroups $groups }}{{ end -}}
+{{- $mine := index .profiles $machine | default list -}}
 
 PACKAGES=(
-{{ range $_, $pkgs := .packages.core.paru -}}
-{{ range $pkgs }}	{{ . }}
-{{ end -}}
+{{ range $name, $pkgs := .packages.core.paru -}}
+{{ if or (not (has $name $profileGroups)) (has $name $mine) }}{{ range $pkgs }}	{{ . }}
+{{ end }}{{ end -}}
 {{ end -}}
 )
 
