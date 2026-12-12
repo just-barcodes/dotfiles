@@ -64,6 +64,7 @@ packages:
         - mise
         - usage # CLI spec tool, mise completions
         - pacman-contrib # pactree, for pkgpick removal checks
+        - arch-audit # CVEs against installed packages (+ pacman hook)
         - rebuild-detector # checkrebuild: AUR packages linked against removed sonames
         - informant # pacman hook, blocks upgrades until Arch news is read (informant read)
         - zip
@@ -220,7 +221,6 @@ packages:
         - android-tools # adb, fastboot
         - nwg-displays # GUI monitor layout editor
         - chrony # NTP daemon; replaces systemd-timesyncd where enabled by hand
-        - arch-audit # CVEs against installed packages
         - lostfiles # find files not owned by any package
         - btrfs-assistant # GUI for snapper and btrfs subvolumes
         - gparted # partition editor GUI

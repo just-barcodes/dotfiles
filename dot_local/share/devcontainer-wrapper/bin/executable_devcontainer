@@ -13,7 +13,7 @@ DOTFILES_REPO="https://github.com/just-barcodes/dotfiles.git"
 DOTFILES_TARGET="~/.local/share/chezmoi"
 # Runs inside the container with CWD = DOTFILES_TARGET. Installs chezmoi via
 # the official one-liner if missing, then applies the just-cloned source.
-DOTFILES_INSTALL='set -e; command -v chezmoi >/dev/null 2>&1 || { sh -c "$(curl -fsLS get.chezmoi.io)" -- -b "$HOME/.local/bin"; export PATH="$HOME/.local/bin:$PATH"; }; chezmoi apply --source .'
+DOTFILES_INSTALL='set -e; command -v chezmoi >/dev/null 2>&1 || { sh -c "$(curl --proto "=https" --tlsv1.2 -fsLS https://get.chezmoi.io)" -- -b "$HOME/.local/bin"; export PATH="$HOME/.local/bin:$PATH"; }; chezmoi apply --source .'
 
 case "${1:-}" in
   up)

@@ -44,7 +44,7 @@ mapfile -t plain < <(
 	find "$src/.chezmoiscripts" -name '*.sh'
 	grep -lE '^#!.*\b(ba)?sh\b' "$src"/dot_local/bin/executable_* "$src"/dot_config/sesh/scripts/*.sh \
 		"$src"/dot_local/share/devcontainer-wrapper/bin/* "$src"/dot_claude/statusline-command.sh \
-		"$src"/install.sh "$src"/.github/lint.sh
+		"$src"/private_dot_ssh/modify_private_config "$src"/install.sh "$src"/.github/lint.sh
 )
 shellcheck -S warning "${plain[@]}" || fail=1
 

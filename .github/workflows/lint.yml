@@ -19,6 +19,9 @@ jobs:
       matrix:
         machine: [desktop, laptop, headless]
     steps:
-      - run: pacman -Syu --noconfirm chezmoi shellcheck jq git
+      - run: pacman -Syu --noconfirm chezmoi shellcheck jq git gitleaks
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - run: gitleaks detect --source . --no-banner --redact
       - run: .github/lint.sh ${{ matrix.machine }}

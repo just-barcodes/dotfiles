@@ -26,4 +26,5 @@ PACKAGES=(
 {{ end -}}
 )
 
-paru -S --needed --noconfirm "${PACKAGES[@]}"
+# Intentionally omit --noconfirm so AUR PKGBUILDs are reviewed before building.
+paru -S --needed "${PACKAGES[@]}"

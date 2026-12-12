@@ -2,3 +2,7 @@
 ; Global installs land in ~/.npm-global (on PATH via .zshrc), not in the node
 ; install dir, so they survive a node upgrade.
 prefix=~/.npm-global
+; Block lifecycle scripts (preinstall/postinstall) by default to mitigate npm
+; supply-chain malware. Opt in per command with `--ignore-scripts=false` when
+; a trusted native addon genuinely requires a build step.
+ignore-scripts=true

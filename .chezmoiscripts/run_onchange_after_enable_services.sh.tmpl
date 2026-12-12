@@ -39,3 +39,9 @@ if ! systemctl --user is-enabled --quiet ssh-agent.socket 2>/dev/null; then
 	systemctl --user enable --now ssh-agent.socket
 	echo "enabled ssh-agent.socket (user)"
 fi
+
+if ! systemctl --user is-enabled --quiet security-audit.timer 2>/dev/null; then
+	systemctl --user daemon-reload
+	systemctl --user enable --now security-audit.timer
+	echo "enabled security-audit.timer (user)"
+fi

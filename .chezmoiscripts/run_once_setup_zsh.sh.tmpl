@@ -13,7 +13,7 @@ echo "Headless host: skipping starship install"; exit 0
 # isn't packaged in stable channels, so fall back to the upstream installer.
 if ! command -v starship >/dev/null 2>&1; then
 	if command -v curl >/dev/null 2>&1; then
-		curl -sS https://starship.rs/install.sh | sh -s -- -y
+		curl --proto '=https' --tlsv1.2 -fsSL https://starship.rs/install.sh | sh -s -- -y
 	else
 		echo "ERROR: starship installer needs curl" >&2
 		exit 1

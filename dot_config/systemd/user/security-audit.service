@@ -1,0 +1,7 @@
+[Unit]
+Description=Weekly Arch security audit (CVEs, pacnew, rebuilds)
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/security-audit
