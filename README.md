@@ -56,7 +56,7 @@ run, then hands over to pacman's own prompt.
 ## Mise-managed dev tools
 
 `dot_config/mise/config.toml` pins the tools the dotfiles themselves need
-(`neovim`, `atuin`, `yazi`). `.chezmoiscripts/run_onchange_mise_installs.sh.tmpl`
+(`neovim`, `atuin`, `yazi`, `node`). `.chezmoiscripts/run_onchange_mise_installs.sh.tmpl`
 runs `mise install` and `mise upgrade` whenever that file changes. Everything
 else lives in `.chezmoidata/mise.yaml` and is picked with `misepick`, which
 writes to the unmanaged `~/.config/mise/conf.d/optional.toml`.

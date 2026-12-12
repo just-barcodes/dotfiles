@@ -4,10 +4,14 @@
 # with `misepick`. Renovate bumps the pins here (see renovate.json).
 [tools]
 # Editors / fast-moving CLIs (kept current via mise instead of apt LTS)
-"aqua:neovim/neovim" = "latest"
+"aqua:neovim/neovim" = "0.13.0"
 
 # Shell history sync
-atuin = "latest"
+atuin = "18.27.0"
 
 # Files
 yazi = "26" # zshrc alias, tui-launcher
+
+# Runtime for nvim: Mason's npm-based servers (vtsls, bashls, jsonls, yamlls,
+# prettierd) and copilot.lua
+node = "22"

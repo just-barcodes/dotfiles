@@ -52,7 +52,6 @@ mise:
       age: { version: "1.3", desc: "file encryption tool" }
       sops: { version: "3.13", desc: "encrypted secrets file editor (age/KMS)" }
     npm:
-      node: { version: "22", desc: "Node.js runtime for the npm: tools below, pick it with them" }
       "npm:@earendil-works/pi-coding-agent": { version: latest, desc: "pi coding agent CLI" }
       "npm:pnpm": { version: latest, desc: "fast npm alternative" }
       "npm:yarn": { version: latest, desc: "npm alternative" }
