@@ -1,5 +1,3 @@
-[ -r "$HOME/.config/secrets/github.env" ] && source "$HOME/.config/secrets/github.env"
-
 export PATH=$HOME/.local/bin:$HOME/.npm-global/bin:$PATH
 export PATH="$HOME/.nimble/bin:$PATH"
 export PATH="$HOME/.local/share/mise/shims:$PATH"
@@ -29,6 +27,8 @@ setopt HIST_VERIFY
 setopt INC_APPEND_HISTORY
 # Do not share history between shells
 unsetopt SHARE_HISTORY
+# Skip persisting commands that look like inline secrets or auth headers.
+HISTORY_IGNORE='(export *(TOKEN|PAT|SECRET|PASSWORD|API_KEY|PRIVATE_KEY)*|*secret-tool store*|*Authorization:*Bearer*|*ghp_*|*github_pat_*|*AGE-SECRET-KEY-*)'
 
 
 ###############################################
@@ -162,9 +162,6 @@ a() {
     "$agent" "$@"
 }
 
-# kanata
-alias hm='sudo kanata --cfg ~/.config/kanata/config.kbd'
-
 # hyprctl - restore the lock screen from a TTY. Two cases, same fix:
 #  - quickshell died while locked: ext-session-lock fails closed, so the
 #    compositor keeps the session locked with no client to type into.
@@ -205,10 +202,34 @@ alias -g JQ='| jq'
 ### Secrets ###
 ###############################################
 
-# GitHub PAT for Claude Code MCP server (stored in gnome-keyring via secret-tool)
-if command -v secret-tool >/dev/null 2>&1; then
-  export GITHUB_PAT="$(secret-tool lookup service github-mcp 2>/dev/null)"
-fi
+# Scoped secret wrappers: inject tokens only into the command that needs them
+# instead of exporting them globally into every shell and child process.
+mise() {
+  local tok="${MISE_GITHUB_TOKEN:-}"
+  if [[ -z "$tok" ]] && command -v secret-tool >/dev/null 2>&1; then
+    tok="$(secret-tool lookup service mise-github 2>/dev/null || true)"
+  fi
+  if [[ -z "$tok" && -r "$HOME/.config/secrets/github.env" ]]; then
+    tok="$(( source "$HOME/.config/secrets/github.env" && printf '%s' "${MISE_GITHUB_TOKEN:-}" ) 2>/dev/null || true)"
+  fi
+  if [[ -n "$tok" ]]; then
+    MISE_GITHUB_TOKEN="$tok" command mise "$@"
+  else
+    command mise "$@"
+  fi
+}
+
+claude() {
+  local pat="${GITHUB_PAT:-}"
+  if [[ -z "$pat" ]] && command -v secret-tool >/dev/null 2>&1; then
+    pat="$(secret-tool lookup service github-mcp 2>/dev/null || true)"
+  fi
+  if [[ -n "$pat" ]]; then
+    GITHUB_PAT="$pat" command claude "$@"
+  else
+    command claude "$@"
+  fi
+}
 
 
 ###############################################

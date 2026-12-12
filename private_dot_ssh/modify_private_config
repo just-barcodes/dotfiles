@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# chezmoi modify_ script for ~/.ssh/config.
+# Preserves tool-managed or machine-local blocks (e.g. `coder config-ssh`)
+# while enforcing hardened Host * defaults at the end (OpenSSH: first match wins).
+set -euo pipefail
+
+BEGIN='# --- BEGIN CHEZMOI HARDENING ---'
+END='# --- END CHEZMOI HARDENING ---'
+
+existing=$(cat)
+
+# Strip any previous managed block so re-applies are idempotent.
+cleaned=$(awk -v b="$BEGIN" -v e="$END" '
+  $0 == b { skip = 1; next }
+  $0 == e { skip = 0; next }
+  !skip { print }
+' <<<"$existing")
+
+# Trim trailing blank lines from existing content.
+cleaned=$(printf '%s\n' "$cleaned" | awk '{ lines[NR] = $0 } END { while (NR > 0 && lines[NR] == "") NR--; for (i = 1; i <= NR; i++) print lines[i] }')
+
+if [ -n "$cleaned" ]; then
+  printf '%s\n\n' "$cleaned"
+fi
+
+cat <<'EOF'
+# --- BEGIN CHEZMOI HARDENING ---
+# Managed by chezmoi: private_dot_ssh/modify_private_config
+Host *
+	AddKeysToAgent 4h
+	IdentitiesOnly yes
+	ForwardAgent no
+	HashKnownHosts yes
+	StrictHostKeyChecking ask
+	ServerAliveInterval 60
+	ServerAliveCountMax 3
+	VisualHostKey yes
+# --- END CHEZMOI HARDENING ---
+EOF

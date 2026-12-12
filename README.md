@@ -74,7 +74,7 @@ How the token is stored:
 
 - The PAT lives at `dot_config/private_secrets/encrypted_private_github.env` in this repo as an **age-encrypted** shell fragment. The ciphertext is safe to commit and push.
 - On `chezmoi apply`, it decrypts to `~/.config/secrets/github.env` with mode `0600` using the age key at `~/.config/sops/age/keys.txt`.
-- The first line of `~/.zshrc` sources that file, so `$MISE_GITHUB_TOKEN` is set before mise's shim path is wired up. Mise reads it from its process env at API-call time (not from its `[env]` table — that table only forwards env to child processes mise launches, not to mise itself).
+- The `mise()` wrapper in `~/.zshrc` (and `run_onchange_mise_installs.sh.tmpl`) injects `$MISE_GITHUB_TOKEN` only when `mise` runs — first from gnome-keyring (`secret-tool lookup service mise-github`), falling back to `~/.config/secrets/github.env` — so unrelated child processes never inherit it. Mise reads it from its process env at API-call time (not from its `[env]` table — that table only forwards env to child processes mise launches, not to mise itself).
 - The variable is deliberately `MISE_GITHUB_TOKEN`, not `GITHUB_TOKEN`: mise checks it first, and gh ignores it, so gh keeps its own login (`gh auth login`, stored in gnome-keyring). Exporting `GITHUB_TOKEN` would override gh's login.
 
 One-time, per-machine:
@@ -117,7 +117,7 @@ Generate the token at <https://github.com/settings/tokens> (classic, no scopes n
 
 ## Claude Code GitHub MCP — PAT setup
 
-The GitHub MCP server (`api.githubcopilot.com/mcp`) uses a Personal Access Token instead of OAuth. The token is stored in gnome-keyring via `secret-tool`; `~/.zshrc` exports it as `$GITHUB_PAT` at shell startup, and `.chezmoiscripts/run_onchange_claude_mcp_servers.sh` registers the server with a literal `${GITHUB_PAT}` placeholder that Claude Code expands at runtime. Nothing sensitive is written to `~/.claude.json` or the repo.
+The GitHub MCP server (`api.githubcopilot.com/mcp`) uses a Personal Access Token instead of OAuth. The token is stored in gnome-keyring via `secret-tool`; the `claude()` wrapper in `~/.zshrc` injects `$GITHUB_PAT` only when launching `claude` (never exported globally into every shell/child process), and `.chezmoiscripts/run_onchange_claude_mcp_servers.sh` registers the server with a literal `${GITHUB_PAT}` placeholder that Claude Code expands at runtime. Nothing sensitive is written to `~/.claude.json` or the repo.
 
 One-time, per-machine:
 

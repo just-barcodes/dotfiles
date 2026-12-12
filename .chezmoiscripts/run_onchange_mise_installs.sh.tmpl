@@ -17,6 +17,18 @@ fi
 # Re-trigger when the mise config changes by embedding its hash.
 # config hash: {{ include (joinPath .chezmoi.sourceDir "dot_config/mise/config.toml") | sha256sum }}
 
+# Load MISE_GITHUB_TOKEN for this script only (not exported in global shell env).
+if [ -z "${MISE_GITHUB_TOKEN:-}" ]; then
+	if command -v secret-tool >/dev/null 2>&1; then
+		MISE_GITHUB_TOKEN="$(secret-tool lookup service mise-github 2>/dev/null || true)"
+		export MISE_GITHUB_TOKEN
+	fi
+	if [ -z "${MISE_GITHUB_TOKEN:-}" ] && [ -r "$HOME/.config/secrets/github.env" ]; then
+		# shellcheck source=/dev/null
+		source "$HOME/.config/secrets/github.env"
+	fi
+fi
+
 # Install any newly-added or missing tools at their pinned versions.
 mise install
 
