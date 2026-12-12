@@ -30,8 +30,9 @@ time_now=$(date +"%H:%M")
 today_day=$(date +"%-d")
 today_date=$(date +"%d/%m/%Y")
 
-row2_month=$(date -d "+2 month" +"%-m")
-row2_year=$(date -d "+2 month" +"%Y")
+# From the 1st: "+2 month" from day 29-31 overflows into the month after.
+row2_month=$(date -d "$(date +%Y-%m-01) +2 month" +"%-m")
+row2_year=$(date -d "$(date +%Y-%m-01) +2 month" +"%Y")
 
 # Colorize cal output. BG_MIDDLE=1 wraps the middle month (chars 21-44, 24-wide)
 # with a slight background and highlights today within it.
