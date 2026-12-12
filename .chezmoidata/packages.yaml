@@ -14,9 +14,9 @@
 # by `.machine`, which `chezmoi init` asks for (see .chezmoi.toml.tmpl).
 #
 # Notes:
-#   - Fast-moving CLIs are managed by mise (see dot_config/mise/config.toml):
-#     node, npm, terraform, helm, kubectl, argocd, direnv, opencode, age, sops,
-#     uv, gh, neovim (Debian only), shellcheck, bat, yq, atuin.
+#   - Fast-moving CLIs are managed by mise: the always-installed ones in
+#     dot_config/mise/config.toml, the rest optional in .chezmoidata/mise.yaml
+#     (picked with `misepick`).
 #   - `tree-sitter-cli` is intentionally NOT in mise — the prebuilt binary
 #     requires a recent glibc. Pacman ships it (core); apt extensive builds it with cargo.
 
