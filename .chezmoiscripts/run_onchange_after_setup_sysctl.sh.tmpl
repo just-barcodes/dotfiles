@@ -1,0 +1,44 @@
+#!/bin/bash
+# Kernel and network hardening sysctls. Safe for desktop/laptop use with
+# Tailscale, VPNs (loose rp_filter=2), browsers, and rootless containers.
+set -euo pipefail
+
+{{ if not (eq .chezmoi.osRelease.id "arch") -}}
+echo "Not running arch... exiting"
+exit 0
+{{ end -}}
+{{ if (dig "headless" false .) -}}
+echo "Headless host: skipping sysctl hardening"; exit 0
+{{ end -}}
+
+CONFIG='# Managed by chezmoi: .chezmoiscripts/run_onchange_after_setup_sysctl.sh.tmpl
+# Hide kernel pointers even from CAP_SYSLOG / unprivileged readers.
+kernel.kptr_restrict = 2
+# Prevent loading unsigned replacement kernels at runtime via kexec.
+kernel.kexec_load_disabled = 1
+# Harden BPF JIT against spraying attacks.
+net.core.bpf_jit_harden = 2
+# Do not dump core files for setuid binaries.
+fs.suid_dumpable = 0
+# Loose reverse-path filtering (compatible with Tailscale / VPN asymmetric routing).
+net.ipv4.conf.all.rp_filter = 2
+net.ipv4.conf.default.rp_filter = 2
+# Disable ICMP redirects and source routing.
+net.ipv4.conf.all.accept_redirects = 0
+net.ipv4.conf.default.accept_redirects = 0
+net.ipv4.conf.all.send_redirects = 0
+net.ipv4.conf.default.send_redirects = 0
+net.ipv6.conf.all.accept_redirects = 0
+net.ipv6.conf.default.accept_redirects = 0
+net.ipv4.conf.all.accept_source_route = 0
+net.ipv4.conf.default.accept_source_route = 0
+net.ipv6.conf.all.accept_source_route = 0
+net.ipv6.conf.default.accept_source_route = 0'
+
+DST=/etc/sysctl.d/99-security.conf
+if [ "$(cat "$DST" 2>/dev/null)" != "$CONFIG" ]; then
+	printf '%s\n' "$CONFIG" | sudo tee "$DST" >/dev/null
+	sudo chmod 644 "$DST"
+	sudo sysctl -p "$DST"
+	echo "installed and applied $DST"
+fi
