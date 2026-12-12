@@ -5,3 +5,8 @@
 .config/swaync
 .config/hypr/hyprlock.conf
 .config/waybar
+
+# Vundle and the bash prompt/completion externals were retired with the
+# plugin-free vimrc and the trimmed bashrc.
+.vim/bundle
+dotfiles-deps

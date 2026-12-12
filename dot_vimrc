@@ -1,46 +1,7 @@
-""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
-""" Vundle Plugin Manager """
-""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
-filetype off
-set rtp+=~/.vim/bundle/Vundle.vim
-call vundle#begin()
-
-Plugin 'gmarik/Vundle.vim'
-
-Plugin 'mileszs/ack.vim' " ack-grep via <leader>-a
-Plugin 'bling/vim-airline' " statusline at the bottom
-Plugin 'altercation/vim-colors-solarized' " solarized colorscheme
-Plugin 'Lokaltog/vim-easymotion' " use f / F to move around
-Plugin 'tpope/vim-fugitive' " Git wrapper
-Plugin 'junegunn/fzf'  " ctrl p for fuzzy search
-Plugin 'scrooloose/nerdtree' " <leader>-tt to toggle file tree
-Plugin 'tpope/vim-repeat' " allows other plugins to use . to repeat last commands
-Plugin 'ervandew/supertab' " use TAB to complete in inset mode
-Plugin 'scrooloose/syntastic' " syntax checker for a lot of languages
-Plugin 'vim-scripts/TaskList.vim' " show TODO / FIXME in file with <leader>-td
-Plugin 'tomtom/tcomment_vim' " toggle comments with gcc
-Plugin 'tmux-plugins/vim-tmux' " better .tmux.conf editing
-Plugin 'christoomey/vim-tmux-navigator' " allows moving between vim panes and tmux splits with C-h, C-j, ...
-Plugin 'mbbill/undotree' " <leader>-u to toggle undo tree
-Plugin 'hashivim/vim-terraform'
-
-call vundle#end()
 filetype plugin indent on
 
-
-
-""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
-""" plugin specific settings """
-""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
-
-"for vim-airline (always display statusbar)
+"always display the statusline
 set laststatus=2
-
-let NERDTreeShowHidden = 1
-
-let g:syntastic_python_checkers = ['flake8']
-" ignore long lines
-let g:syntastic_python_flake8_args = "--ignore=E501"
 
 
 
@@ -53,11 +14,6 @@ let g:syntastic_python_flake8_args = "--ignore=E501"
 """""""""""""""""""""""""""""""""""""""
 let mapleader=" "
 
-nnoremap <leader>tt :NERDTreeToggle<CR>
-map <leader>td <Plug>TaskList
-nnoremap <leader>to :TOC<CR>
-nnoremap <leader>u :UndotreeToggle<cr>
-nnoremap <leader>a <Esc>:Ack!
 
 "tabs and buffers
 nnoremap <leader>n :tabnew<CR>
@@ -67,9 +23,6 @@ nnoremap <leader>m :b#<CR>
 "easier formatting of paragraphs
 vnoremap <leader>f gq
 nnoremap <leader>f mfgqap'f
-
-"easymotion
-nmap f <Plug>(easymotion-prefix)s
 
 "copy and paste to system clipboard
 vmap <Leader>y "+y
@@ -121,7 +74,6 @@ vnoremap <space> zf
 "map new window to split window
 nnoremap <C-w>n :split<CR>
 
-nnoremap <C-p> :FZF<CR>
 
 
 """"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
@@ -189,12 +141,6 @@ if has('termguicolors')
     set termguicolors
 endif
 set background=dark
-if ! empty(globpath(&rtp, 'bundle/vim-colors-solarized/colors/solarized.vim'))
-    let g:solarized_termtrans = 1
-    let g:solarized_visibility = "high"
-    let g:solarized_contrast = "high"
-    colorscheme solarized
-endif
 
 "mouse usage enabled in normal mode.
 set mouse=n
