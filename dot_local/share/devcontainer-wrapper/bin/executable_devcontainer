@@ -6,7 +6,7 @@ set -e
 
 REAL="$HOME/.local/share/mise/shims/devcontainer"
 
-DOTFILES_REPO="https://github.com/just-barcodes/dotfiles-chezmoi.git"
+DOTFILES_REPO="https://github.com/just-barcodes/dotfiles.git"
 # Clone straight into chezmoi's source dir so `chezmoi apply` finds it.
 # `~` is expanded inside the container by the dotfiles feature.
 DOTFILES_TARGET="~/.local/share/chezmoi"
