@@ -13,15 +13,36 @@
       "terminal.expandPane": "Alt+F",
       "tab.previousTerminal": [],
       "tab.nextTerminal": [],
-      "tab.close": [],
+      "tab.close": [
+        "Mod+Shift+Q"
+      ],
       "tab.closeAll": [],
       "tab.previousRecent": [],
       "tab.nextSameType": [],
       "tab.previousSameType": [],
-      "tab.nextAllTypes": ["Mod+Tab", "Alt+N"],
-      "tab.previousAllTypes": ["Mod+Shift+Tab", "Alt+P"],
+      "tab.nextAllTypes": [
+        "Mod+Tab",
+        "Alt+N"
+      ],
+      "tab.previousAllTypes": [
+        "Mod+Shift+Tab",
+        "Alt+P"
+      ],
       "sidebar.right.toggle": [],
-      "worktree.quickOpen": ["Mod+Shift+P"]
+      "worktree.quickOpen": [
+        "Mod+Shift+P"
+      ],
+      "worktree.navigateDown": [
+        "Mod+Shift+ArrowDown",
+        "Alt+Shift+J"
+      ],
+      "worktree.navigateUp": [
+        "Mod+Shift+ArrowUp",
+        "Alt+Shift+K"
+      ],
+      "tab.newAgent": [
+        "Mod+Alt+T"
+      ]
     },
     "darwin": {},
     "win32": {}
