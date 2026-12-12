@@ -187,7 +187,10 @@ defaults; `pacdiff` needs `DIFFPROG=nvim` or similar in the environment.
 ## Known gaps (not automated yet)
 
 - Monitor layout is machine-local: create `~/.config/hypr/monitors.lua` by hand.
-- kanata's user unit needs the `input` and `uinput` groups plus a udev rule;
-  the repo ships neither.
-- Firewall: inbound is dropped by default. Ports a machine must expose go in
-  `/etc/nftables.d/local.nft`, then `sudo systemctl reload nftables`.
+- Kanata's system unit (`/etc/systemd/system/kanata.service`, running as the
+  dedicated `kanata` user) is installed by chezmoi but left disabled; opt in
+  per machine with `sudo systemctl enable --now kanata.service`.
+- Firewall: inbound is dropped by default (only mDNS multicast, DHCPv6,
+  Tailscale UDP 41641, and `sm` TCP 4222 over `tailscale0` are allowed). Ports
+  a machine must expose go in `/etc/nftables.d/local.nft`, then
+  `sudo systemctl reload nftables`.

@@ -1,0 +1,89 @@
+#!/bin/bash
+# Run kanata as a dedicated unprivileged system user (`kanata`) reading a
+# root-owned /etc/kanata/config.kbd instead of running it as root (`sudo kanata`)
+# or adding the interactive login user to the `input` group (which grants every
+# user process raw keylogger access to /dev/input/event*).
+#
+# Does not enable kanata.service automatically; opt in per machine with:
+#   sudo systemctl enable --now kanata.service
+#
+# Re-triggers whenever dot_config/kanata/config.kbd changes:
+# config hash: {{ include (joinPath .chezmoi.sourceDir "dot_config/kanata/config.kbd") | sha256sum }}
+
+set -euo pipefail
+
+{{ if not (eq .chezmoi.osRelease.id "arch") -}}
+echo "Not running arch... exiting"
+exit 0
+{{ end -}}
+{{ if (dig "headless" false .) -}}
+echo "Headless host: skipping kanata setup"; exit 0
+{{ end -}}
+
+if ! command -v kanata >/dev/null 2>&1; then
+	echo "kanata not installed; skipping kanata system unit setup"
+	exit 0
+fi
+
+if ! getent group uinput >/dev/null; then
+	sudo groupadd --system uinput
+	echo "created uinput group"
+fi
+
+if ! id -u kanata >/dev/null 2>&1; then
+	sudo useradd --system --no-create-home --shell /usr/bin/nologin --groups input,uinput kanata
+	echo "created kanata system user"
+fi
+
+UDEV_RULE='KERNEL=="uinput", MODE="0660", GROUP="uinput", OPTIONS+="static_node=uinput"'
+UDEV_DST=/etc/udev/rules.d/99-uinput.rules
+if [ "$(cat "$UDEV_DST" 2>/dev/null)" != "$UDEV_RULE" ]; then
+	printf '%s\n' "$UDEV_RULE" | sudo tee "$UDEV_DST" >/dev/null
+	sudo chmod 644 "$UDEV_DST"
+	sudo udevadm control --reload-rules
+	sudo udevadm trigger /dev/uinput 2>/dev/null || true
+	echo "installed $UDEV_DST"
+fi
+
+SRC_CFG="{{ .chezmoi.sourceDir }}/dot_config/kanata/config.kbd"
+DST_CFG=/etc/kanata/config.kbd
+if [ ! -e "$DST_CFG" ] || ! cmp -s "$SRC_CFG" "$DST_CFG"; then
+	sudo install -Dm644 "$SRC_CFG" "$DST_CFG"
+	echo "installed $DST_CFG"
+	if systemctl is-active --quiet kanata.service 2>/dev/null; then
+		sudo systemctl restart kanata.service
+	fi
+fi
+
+UNIT='# Managed by chezmoi: .chezmoiscripts/run_onchange_after_setup_kanata.sh.tmpl
+[Unit]
+Description=Kanata keyboard remapper
+Documentation=https://github.com/jtroo/kanata
+
+[Service]
+Type=simple
+User=kanata
+SupplementaryGroups=input uinput
+ExecStart=/usr/bin/kanata --cfg /etc/kanata/config.kbd
+Restart=on-failure
+NoNewPrivileges=yes
+PrivateNetwork=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target'
+
+UNIT_DST=/etc/systemd/system/kanata.service
+if [ "$(cat "$UNIT_DST" 2>/dev/null)" != "$UNIT" ]; then
+	printf '%s\n' "$UNIT" | sudo tee "$UNIT_DST" >/dev/null
+	sudo chmod 644 "$UNIT_DST"
+	sudo systemctl daemon-reload
+	echo "installed $UNIT_DST (enable with: sudo systemctl enable --now kanata.service)"
+fi

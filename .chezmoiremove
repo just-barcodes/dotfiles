@@ -10,3 +10,7 @@
 # plugin-free vimrc and the trimmed bashrc.
 .vim/bundle
 dotfiles-deps
+
+# Replaced by the dedicated system-user unit /etc/systemd/system/kanata.service
+# (run_onchange_after_setup_kanata.sh.tmpl) so the login user never needs `input`.
+.config/systemd/user/kanata.service
