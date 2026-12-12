@@ -1,18 +1,11 @@
 import QtQuick
 import Quickshell
-import Quickshell.Io
 import qs
 
-// waybar `custom/sm`: counts of waiting / running / idle agent sessions.
-// Reads `sm status --json` directly instead of going through
-// waybar/scripts/sm-status.sh, whose jq pass existed only to build the pango
-// markup that waybar needs to colour three numbers in one label.
+// Counts of waiting / running / idle agent sessions, polled once for all
+// monitors by the AgentSessions singleton.
 Rectangle {
     id: root
-
-    property int waiting: 0
-    property int running: 0
-    property int idle: 0
 
     color: "transparent"
     implicitWidth: row.implicitWidth + Theme.barChipPadding * 2
@@ -29,15 +22,15 @@ Rectangle {
             model: [
                 {
                     color: Theme.red,
-                    count: root.waiting
+                    count: AgentSessions.waiting
                 },
                 {
                     color: Theme.green,
-                    count: root.running
+                    count: AgentSessions.running
                 },
                 {
                     color: Theme.yellow,
-                    count: root.idle
+                    count: AgentSessions.idle
                 }
             ]
 
@@ -71,32 +64,5 @@ Rectangle {
         anchors.fill: parent
         hoverEnabled: true
         onClicked: Quickshell.execDetached(["sm-switch.sh"])
-    }
-
-    Process {
-        id: query
-
-        command: ["sm", "status", "--json"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                let sessions = [];
-                try {
-                    sessions = JSON.parse(this.text);
-                } catch (e) {
-                    return;
-                }
-                root.waiting = sessions.filter(s => s.Status === "waiting").length;
-                root.running = sessions.filter(s => s.Status === "running").length;
-                root.idle = sessions.filter(s => s.Status === "idle").length;
-            }
-        }
-    }
-
-    Timer {
-        interval: 3000
-        running: true
-        repeat: true
-        triggeredOnStart: true
-        onTriggered: query.running = true
     }
 }

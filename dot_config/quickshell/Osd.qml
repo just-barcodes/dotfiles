@@ -7,7 +7,7 @@ import Quickshell.Wayland
 import qs
 
 // Volume / mic / brightness OSD, replacing swayosd. Driven over IPC from the
-// multimedia keybinds and the waybar audio module.
+// multimedia keybinds.
 //   qs ipc call osd volumeUp
 PanelWindow {
     id: root

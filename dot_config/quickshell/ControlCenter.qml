@@ -15,7 +15,7 @@ PanelWindow {
     property bool shown: false
     property double dismissedAt: 0
 
-    // Clicking the waybar module while the panel is open clears the focus grab
+    // Clicking the bar chip while the panel is open clears the focus grab
     // (press) and then runs the toggle (release), which would reopen it. Ignore
     // an open that arrives right after a dismissal.
     function toggle() {

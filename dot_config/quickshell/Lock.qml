@@ -162,7 +162,7 @@ Scope {
                 // field and placeholder are static bindings) but never takes
                 // active focus, so Keys.onPressed below never fires and the
                 // lock screen ignores every keystroke. Assert focus explicitly,
-                // as NetworkPanel.qml and WifiPanel.qml already do.
+                // as NetworkPanel.qml already does.
                 Component.onCompleted: forceActiveFocus()
 
                 Connections {

@@ -9,7 +9,7 @@ import Quickshell.Networking
 import qs
 import qs.components
 
-// Wi-Fi and Bluetooth popup, opened from the waybar network module. Replaces
+// Wi-Fi and Bluetooth popup, opened from the bar network chip. Replaces
 // the click-out to the wifitui TUI, which stays on right-click for enterprise
 // networks; bluetuith remains reachable from tui-launcher.
 //   qs ipc call network toggle
@@ -37,7 +37,7 @@ PanelWindow {
     readonly property var netDevices: Networking.devices ? Networking.devices.values : []
     readonly property var wifiDevice: root.netDevices.find(d => d.type === DeviceType.Wifi) ?? null
 
-    // Clicking the waybar module while the panel is open clears the focus grab
+    // Clicking the bar chip while the panel is open clears the focus grab
     // (press) and then runs the toggle (release), which would reopen it. Same
     // dismissal guard as ControlCenter.
     function toggle() {

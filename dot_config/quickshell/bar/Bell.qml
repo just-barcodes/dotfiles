@@ -1,8 +1,7 @@
 import QtQuick
 import qs
 
-// waybar `custom/notification`. In-process, so the `qs ipc call notifs status`
-// exec and the `pkill -RTMIN+8 waybar` push that fed it both fall away.
+// Notification bell, bound in-process to the Notifications singleton.
 BarChip {
     id: root
 

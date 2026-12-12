@@ -28,7 +28,7 @@ ShellRoot {
         networkPanel: networkPanel
     }
 
-    // Driven from hyprland keybindings and the waybar module.
+    // Driven from hyprland keybindings.
     //   qs ipc call notifs toggle
     IpcHandler {
         target: "notifs"
@@ -52,22 +52,9 @@ ShellRoot {
         function clear(): void {
             Notifications.clearAll();
         }
-
-        // Waybar custom/notification module payload, same shape as `swaync-client -swb`.
-        function status(): string {
-            const count = Notifications.count;
-            const alt = (Notifications.dnd ? "dnd-" : "") + (count > 0 ? "notification" : "none");
-
-            return JSON.stringify({
-                text: `${count}`,
-                alt: alt,
-                class: alt,
-                tooltip: `${count} notification${count === 1 ? "" : "s"}${Notifications.dnd ? " (do not disturb)" : ""}`
-            });
-        }
     }
 
-    // Multimedia keys and the waybar audio module, replacing swayosd-client.
+    // Multimedia keys, replacing swayosd-client.
     //   qs ipc call osd volumeUp
     IpcHandler {
         target: "osd"
@@ -97,7 +84,7 @@ ShellRoot {
         }
     }
 
-    // Waybar's network module, replacing the click-out to wifitui.
+    // The network panel, replacing the click-out to wifitui.
     //   qs ipc call network toggle
     IpcHandler {
         target: "network"
