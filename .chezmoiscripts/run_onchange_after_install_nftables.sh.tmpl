@@ -24,10 +24,13 @@ fi
 
 CONFIG='#!/usr/bin/nft -f
 # Managed by chezmoi: .chezmoiscripts/run_onchange_after_install_nftables.sh.tmpl
-# Local additions go in /etc/nftables.d/local.nft.
+# Local additions go in /etc/nftables.d/local.nft (add rules to `local_input`).
 
 destroy table inet filter
 table inet filter {
+  chain local_input {
+  }
+
   chain input {
     type filter hook input priority filter; policy drop;
     ct state invalid drop
@@ -39,6 +42,7 @@ table inet filter {
     ip6 saddr fe80::/10 udp dport 546 accept comment "DHCPv6 client"
     iifname "tailscale0" tcp dport 4222 accept comment "sm (agentic-sessions-manager NATS)"
     udp dport 41641 accept comment "tailscale direct connections"
+    jump local_input
     pkttype host limit rate 5/second counter reject with icmpx type admin-prohibited
     counter
   }
@@ -55,7 +59,7 @@ RemainAfterExit=yes
 ExecReload=/usr/bin/nft -f /etc/nftables.conf'
 
 sudo mkdir -p /etc/nftables.d /etc/systemd/system/nftables.service.d
-[ -e /etc/nftables.d/local.nft ] || printf '# per-machine rules, e.g.:\n# add rule inet filter input iifname "tailscale0" tcp dport 22 accept\n# add rule inet filter input tcp dport 8080 accept\n' | sudo tee /etc/nftables.d/local.nft >/dev/null
+[ -e /etc/nftables.d/local.nft ] || printf '# per-machine rules (evaluated before the final reject/drop), e.g.:\n# add rule inet filter local_input iifname "tailscale0" tcp dport 22 accept\n# add rule inet filter local_input tcp dport 8080 accept\n' | sudo tee /etc/nftables.d/local.nft >/dev/null
 
 if [ "$(cat /etc/systemd/system/nftables.service.d/override.conf 2>/dev/null)" != "$OVERRIDE" ]; then
 	printf '%s\n' "$OVERRIDE" | sudo tee /etc/systemd/system/nftables.service.d/override.conf >/dev/null
@@ -71,8 +75,10 @@ if [ "$(cat /etc/nftables.conf 2>/dev/null)" != "$CONFIG" ]; then
 	sudo nft -c -f "$tmp"
 	sudo install -m 644 "$tmp" /etc/nftables.conf
 	echo "installed /etc/nftables.conf"
-	sudo nft -f /etc/nftables.conf
+	sudo systemctl restart nftables.service
 	echo "applied /etc/nftables.conf"
+elif ! systemctl is-active --quiet nftables.service 2>/dev/null; then
+	sudo systemctl start nftables.service
 fi
 
 if ! systemctl is-enabled --quiet nftables.service 2>/dev/null; then
