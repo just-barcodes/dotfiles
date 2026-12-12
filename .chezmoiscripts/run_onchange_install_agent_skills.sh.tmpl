@@ -11,13 +11,16 @@ if ! command -v npx >/dev/null 2>&1; then
 	exit 0
 fi
 
+# renovate: datasource=npm depName=skills
+SKILLS_CLI_VERSION=1.10.1
+
 # --agent and --skill take space-separated lists.
 agents={{ join " " .skills.agents | quote }}
 {{ range .skills.core }}
 # shellcheck disable=SC2086
-npx -y skills add {{ .source | quote }} --global --yes --agent $agents \
+npx -y "skills@$SKILLS_CLI_VERSION" add {{ .source | quote }} --global --yes --agent $agents \
 	--skill{{ range (index . "skills" | default (list "*")) }} {{ . | quote }}{{ end }}
 {{- end }}
 
 # Move already-installed global skills to their latest versions.
-npx -y skills update --global --yes
+npx -y "skills@$SKILLS_CLI_VERSION" update --global --yes

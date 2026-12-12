@@ -2,13 +2,23 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "config:recommended",
-    ":dependencyDashboard"
+    ":dependencyDashboard",
+    "helpers:pinGitHubActionDigests"
   ],
   "assignees": ["just-barcodes"],
   "minimumReleaseAge": "4 days",
   "mise": {
     "managerFilePatterns": ["/(^|/)dot_config/mise/config\\.toml$/"]
   },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/(^|/)\\.chezmoiscripts/.+\\.sh(\\.tmpl)?$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n[A-Z_]+=(?<currentValue>\\S+)"
+      ]
+    }
+  ],
   "npm": {
     "managerFilePatterns": ["/(^|/)dot_config/opencode/package\\.json$/"]
   }
