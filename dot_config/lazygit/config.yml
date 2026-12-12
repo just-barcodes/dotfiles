@@ -47,7 +47,7 @@ customCommands:
       - type: "input"
         title: "Commit message"
         key: "Message"
-    command: 'git commit -m "{{.Form.Type}}{{ if .Form.Scope }}({{ .Form.Scope }}){{ end }}: {{ .Form.Message }}"'
+    command: 'git commit -m {{ printf "%s%s: %s" .Form.Type (and .Form.Scope (printf "(%s)" .Form.Scope)) .Form.Message | quote }}'
 
   - key: "C"
     context: "files"
@@ -57,4 +57,4 @@ customCommands:
       - type: "input"
         title: "Commit message"
         key: "Message"
-    command: 'git commit -m "{{ .Form.Message }}"'
+    command: 'git commit -m {{ .Form.Message | quote }}'
