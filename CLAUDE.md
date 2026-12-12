@@ -38,6 +38,12 @@ chezmoi edit ~/.tmux.conf  # edit source of a managed file, then apply
 chezmoi re-add ~/.tmux.conf # sync home → source (after editing live file)
 ```
 
+To lint before pushing (CI runs the same script for every profile in an Arch container, `.github/workflows/lint.yml`):
+
+```bash
+.github/lint.sh desktop    # or laptop / headless: renders all templates, applies into a temp home, shellchecks every script
+```
+
 To force a `run_once_` script to re-run:
 
 ```bash

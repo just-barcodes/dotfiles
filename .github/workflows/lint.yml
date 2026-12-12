@@ -1,0 +1,24 @@
+name: Lint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    # Arch, so .chezmoi.osRelease.id is "arch" and the Arch branches of the
+    # script templates are the ones rendered.
+    container: archlinux:latest
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: [desktop, laptop, headless]
+    steps:
+      - run: pacman -Syu --noconfirm chezmoi shellcheck jq git
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: .github/lint.sh ${{ matrix.machine }}
