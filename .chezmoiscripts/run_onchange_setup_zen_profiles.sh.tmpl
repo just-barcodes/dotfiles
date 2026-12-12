@@ -101,7 +101,8 @@ CACHE=$(mktemp -d)
 trap 'rm -rf "$CACHE"' EXIT
 
 fetch_addon() {
-    local slug="$1" out="$CACHE/$slug.xpi"
+    local slug="$1"
+    local out="$CACHE/$slug.xpi"
     if [ ! -f "$out" ]; then
         curl -fsSL -o "$out" "https://addons.mozilla.org/firefox/downloads/latest/${slug}/latest.xpi"
     fi
