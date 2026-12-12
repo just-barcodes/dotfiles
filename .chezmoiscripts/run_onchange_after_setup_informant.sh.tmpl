@@ -17,7 +17,7 @@ if ! getent group informant >/dev/null; then
 	exit 0
 fi
 
-if ! id -nG "$USER" | tr ' ' '\n' | grep -qx informant; then
+if ! grep -qx informant < <(id -nG "$USER" | tr ' ' '\n'); then
 	sudo usermod -aG informant "$USER"
 	echo "added $USER to informant group (takes effect at next login)"
 fi

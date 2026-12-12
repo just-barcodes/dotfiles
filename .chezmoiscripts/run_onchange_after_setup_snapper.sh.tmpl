@@ -27,7 +27,7 @@ if ! command -v snapper >/dev/null; then
 	exit 0
 fi
 
-if ! sudo snapper list-configs | grep -q '^root '; then
+if ! grep -q '^root ' < <(sudo snapper list-configs); then
 	if grep -qE '\s/\.snapshots\s' /etc/fstab; then
 		# archinstall layout: a dedicated subvolume is mounted there already.
 		mountpoint -q /.snapshots && sudo umount /.snapshots
