@@ -70,7 +70,6 @@ managed=$(cat <<'EOF'
 
       "Bash(echo:*)",
       "Bash(printf:*)",
-      "Bash(env)",
       "Bash(uname:*)",
       "Bash(hostname)",
       "Bash(whoami)",
@@ -152,6 +151,11 @@ managed=$(cat <<'EOF'
       "Bash(journalctl:*)"
     ],
     "deny": [
+      "Read(~/.config/secrets/**)",
+      "Read(~/.config/sops/**)",
+      "Read(~/.ssh/**)",
+      "Bash(env)",
+      "Bash(printenv:*)",
       "Bash(rm -rf /:*)",
       "Bash(sudo rm -rf /:*)",
       "Bash(dd:*)",
@@ -182,7 +186,7 @@ jq -S --argjson m "$managed" '
   def sm_group: {"hooks": [{"type": "command", "command": "sm hook claude"}]};
   def is_sm: any(.hooks[]?; .command == "sm hook claude");
   . * ($m | del(.permissions))
-  | .permissions.allow = (((.permissions.allow // []) + $m.permissions.allow) | unique)
+  | .permissions.allow = ((((.permissions.allow // []) + $m.permissions.allow) | unique) - $m.permissions.deny)
   | .permissions.deny = $m.permissions.deny
   | reduce ("SessionStart", "UserPromptSubmit", "PreToolUse", "Notification", "Stop", "SessionEnd") as $ev
       (.; .hooks[$ev] = ([sm_group] + ((.hooks[$ev] // []) | map(select(is_sm | not)))))
