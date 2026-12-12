@@ -50,8 +50,12 @@
     process = git-lfs filter-process
     required = true
     clean = git-lfs clean -- %f
-[protocol "file"]
-    allow = always
+[transfer]
+    fsckObjects = true
+[fetch]
+    fsckObjects = true
+[receive]
+    fsckObjects = true
 [tag]
     sort = version:refname
 

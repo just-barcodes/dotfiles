@@ -84,6 +84,7 @@ nnoremap <C-w>n :split<CR>
 """ basic """
 """""""""""""""""""""""""""""""""""""""
 syntax enable
+set nomodeline
 set number
 "leave hidden buffers open
 set hidden

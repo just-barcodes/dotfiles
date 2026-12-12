@@ -126,9 +126,13 @@ open_entry() {
         else
             tmux new-session -ds "$tname"
         fi
-        # Run session startup script if one exists (mirrors sesh startup_command)
-        local startup="$HOME/.config/sesh/scripts/${name}.sh"
-        [ -f "$startup" ] && bash "$startup"
+        # Run session startup script if one exists (mirrors sesh startup_command).
+        # Reject slashes or parent-dir components so a crafted session name
+        # cannot traverse outside ~/.config/sesh/scripts/.
+        if [[ "$name" != */* && "$name" != ".." && "$name" != "." ]]; then
+            local startup="$HOME/.config/sesh/scripts/${name}.sh"
+            [ -f "$startup" ] && bash "$startup"
+        fi
     fi
 
     # Tell the existing tmux client to switch, then focus workspace 50
