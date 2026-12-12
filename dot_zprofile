@@ -1,11 +1,15 @@
 if [[ $- == *i* ]] && [ -z "$SSH_AUTH_SOCK" ]; then
-    # Check for a currently running instance of the agent
-    RUNNING_AGENT="`ps -ax | grep 'ssh-agent -s' | grep -v grep | wc -l | tr -d '[:space:]'`"
-    if [ "$RUNNING_AGENT" = "0" ]; then
-        # Launch a new instance of the agent
-        ssh-agent -s &> $HOME/.ssh/ssh-agent
+    if [ -S "$XDG_RUNTIME_DIR/ssh-agent.socket" ]; then
+        # openssh's ssh-agent.socket user unit (enabled by run_onchange_after_enable_services)
+        export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent.socket"
+    else
+        # No systemd user agent (Debian, containers): start or reuse our own
+        RUNNING_AGENT="`ps -ax | grep 'ssh-agent -s' | grep -v grep | wc -l | tr -d '[:space:]'`"
+        if [ "$RUNNING_AGENT" = "0" ]; then
+            ssh-agent -s &> $HOME/.ssh/ssh-agent
+        fi
+        eval `cat $HOME/.ssh/ssh-agent` > /dev/null
     fi
-    eval `cat $HOME/.ssh/ssh-agent` > /dev/null
     ssh-add 2> /dev/null
 fi
 

@@ -33,3 +33,9 @@ for unit in "${UNITS[@]}"; do
 		echo "enabled $unit"
 	fi
 done
+
+# ssh-agent as a socket-activated user unit; .zprofile points SSH_AUTH_SOCK at it.
+if ! systemctl --user is-enabled --quiet ssh-agent.socket 2>/dev/null; then
+	systemctl --user enable --now ssh-agent.socket
+	echo "enabled ssh-agent.socket (user)"
+fi
