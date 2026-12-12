@@ -49,8 +49,12 @@ sudo mkdir -p /etc/nftables.d
 [ -e /etc/nftables.d/local.nft ] || printf '# per-machine rules, e.g.:\n# add rule inet filter input tcp dport 8080 accept\n' | sudo tee /etc/nftables.d/local.nft >/dev/null
 
 if [ "$(cat /etc/nftables.conf 2>/dev/null)" != "$CONFIG" ]; then
-	printf '%s\n' "$CONFIG" | sudo tee /etc/nftables.conf >/dev/null
-	sudo nft -c -f /etc/nftables.conf
+	# Validate a temp copy first so a bad ruleset never lands in /etc.
+	tmp=$(mktemp)
+	trap 'rm -f "$tmp"' EXIT
+	printf '%s\n' "$CONFIG" >"$tmp"
+	sudo nft -c -f "$tmp"
+	sudo install -m 644 "$tmp" /etc/nftables.conf
 	echo "installed /etc/nftables.conf"
 	if systemctl is-active --quiet nftables.service; then
 		sudo systemctl reload nftables.service
