@@ -171,6 +171,11 @@ return {
 				},
 			}
 
+			-- Mason builds gopls with `go install`; go is an optional mise tool.
+			if vim.fn.executable("go") == 0 then
+				servers.gopls = nil
+			end
+
 			vim.lsp.config("*", { capabilities = capabilities })
 			for name, opts in pairs(servers) do
 				vim.lsp.config(name, opts)

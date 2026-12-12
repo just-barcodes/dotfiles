@@ -19,6 +19,13 @@ require("lazy").setup({
 			lazy = "💤 ",
 		},
 	},
+	-- Keep the lockfile in the chezmoi source so plugin versions are tracked in
+	-- git (the deployed copy is in .chezmoiignore). Falls back to the default
+	-- location where the source dir does not exist.
+	lockfile = (function()
+		local src = vim.fn.expand("~/.local/share/chezmoi/dot_config/nvim")
+		return (vim.fn.isdirectory(src) == 1 and src or vim.fn.stdpath("config")) .. "/lazy-lock.json"
+	end)(),
 })
 
 -- vim: ts=2 sts=2 sw=2 et
