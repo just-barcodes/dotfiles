@@ -82,8 +82,14 @@ end)
 hl.bind("ALT + F4", hl.dsp.window.close())
 hl.bind("SUPER + ALT + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
-hl.bind("SUPER + SHIFT + V", hl.dsp.window.float({ action = "toggle" }))
-hl.bind("SUPER + SHIFT + V", hl.dsp.window.pin())
+-- float if needed, then toggle pin (pinning only applies to floating windows)
+hl.bind("SUPER + SHIFT + V", function()
+	local w = hl.get_active_window()
+	if w and not w.floating then
+		hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
+	end
+	hl.dispatch(hl.dsp.window.pin())
+end)
 hl.bind("ALT + space", hl.dsp.exec_cmd(menu))
 hl.bind("CTRL + ALT + DELETE", hl.dsp.exec_cmd("qs ipc call lock lock"))
 hl.bind("SUPER + F11", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
@@ -125,7 +131,9 @@ hl.window_rule({
 ----------------------------------------------------------------
 -- DPMS bounce (run before unplugging external monitors)
 ----------------------------------------------------------------
-hl.bind("SUPER + SHIFT + F9", hl.dsp.exec_cmd('hyprctl --batch "dispatch dpms off; sleep 2; dispatch dpms on"'))
+hl.bind("SUPER + SHIFT + F9", hl.dsp.exec_cmd(
+	[[hyprctl dispatch 'hl.dsp.dpms({action = "off"})'; sleep 2; hyprctl dispatch 'hl.dsp.dpms({action = "on"})']]
+))
 
 -- agent sessions picker: elephant menu over `sm-switch.sh list` (plain sm-switch.sh is the dmenu fallback)
 hl.bind("CTRL + ALT + SHIFT + I", hl.dsp.exec_cmd("walker -m menus:agents --width 1280 --height 630 --nohints"))

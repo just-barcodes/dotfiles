@@ -15,6 +15,6 @@ if [ -z "$addr" ]; then
   exec "$browser" --new-window "$url"
 fi
 
-hyprctl dispatch focuswindow "address:$addr" >/dev/null
+hyprctl dispatch "hl.dsp.focus({window='address:$addr'})" >/dev/null
 sleep 0.2 # let Firefox register the focus so the URL lands in this window
 exec "$browser" "$url"
