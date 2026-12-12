@@ -49,7 +49,8 @@ command -v npm     >/dev/null && source <(npm completion 2>/dev/null)
 command -v task    >/dev/null && source <(task --completion zsh)
 
 # AWS CLI completer (installed alongside awscli)
-command -v aws_completer >/dev/null && complete -C aws_completer aws
+# `complete` is a bash builtin; bashcompinit provides it in zsh
+command -v aws_completer >/dev/null && autoload -Uz bashcompinit && bashcompinit && complete -C aws_completer aws
 
 
 ###############################################
