@@ -52,24 +52,17 @@ managed=$(cat <<'EOF'
       "Bash(git remote -v)",
 
       "Bash(ls:*)",
-      "Bash(cat:*)",
-      "Bash(head:*)",
-      "Bash(tail:*)",
       "Bash(wc:*)",
       "Bash(pwd)",
       "Bash(which:*)",
       "Bash(file:*)",
-      "Bash(rg:*)",
       "Bash(fd:*)",
-      "Bash(jq:*)",
       "Bash(stat:*)",
       "Bash(realpath:*)",
       "Bash(readlink:*)",
       "Bash(basename:*)",
       "Bash(dirname:*)",
 
-      "Bash(echo:*)",
-      "Bash(printf:*)",
       "Bash(uname:*)",
       "Bash(hostname)",
       "Bash(whoami)",
@@ -77,10 +70,6 @@ managed=$(cat <<'EOF'
       "Bash(uptime)",
       "Bash(groups)",
       "Bash(date:*)",
-      "Bash(sort:*)",
-      "Bash(uniq:*)",
-      "Bash(tr:*)",
-      "Bash(cut:*)",
       "Bash(test:*)",
       "Bash(true)",
       "Bash(false)",
@@ -91,16 +80,9 @@ managed=$(cat <<'EOF'
       "Bash(ps:*)",
       "Bash(ss:*)",
 
-      "Bash(dig:*)",
-      "Bash(host:*)",
-      "Bash(nslookup:*)",
-      "Bash(ping:*)",
-
       "Bash(chezmoi diff:*)",
       "Bash(chezmoi status:*)",
-      "Bash(chezmoi data:*)",
       "Bash(chezmoi managed:*)",
-      "Bash(chezmoi execute-template:*)",
 
       "Bash(pacman -Q:*)",
       "Bash(pacman -Qi:*)",
@@ -116,7 +98,6 @@ managed=$(cat <<'EOF'
       "Bash(mise ls:*)",
       "Bash(mise current:*)",
       "Bash(mise where:*)",
-      "Bash(mise env:*)",
       "Bash(mise doctor)",
 
       "Bash(podman ps:*)",
@@ -140,7 +121,6 @@ managed=$(cat <<'EOF'
       "Bash(tmux list-windows:*)",
       "Bash(tmux display-message:*)",
       "Bash(sesh list:*)",
-      "Bash(atuin search:*)",
       "Bash(atuin stats:*)",
 
       "Bash(hyprctl clients)",
@@ -154,8 +134,26 @@ managed=$(cat <<'EOF'
       "Read(~/.config/secrets/**)",
       "Read(~/.config/sops/**)",
       "Read(~/.ssh/**)",
+      "Read(~/.gnupg/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.kube/**)",
+      "Read(~/.docker/**)",
+      "Read(~/.config/gh/**)",
+      "Read(~/.config/chezmoi/**)",
+      "Read(~/.config/chezmoi-private/**)",
+      "Read(~/.local/share/atuin/**)",
+      "Read(~/.zsh_history)",
+      "Read(~/.bash_history)",
+      "Read(~/.npmrc)",
+      "Read(~/.netrc)",
+      "Read(**/.env)",
+      "Read(**/.env.*)",
       "Bash(env)",
+      "Bash(env:*)",
+      "Bash(printenv)",
       "Bash(printenv:*)",
+      "Bash(export:*)",
+      "Bash(set)",
       "Bash(rm -rf /:*)",
       "Bash(sudo rm -rf /:*)",
       "Bash(dd:*)",
@@ -173,20 +171,47 @@ managed=$(cat <<'EOF'
   "spinnerTipsEnabled": false,
   "editorMode": "vim",
   "preferredNotifChannel": "notifications_disabled",
-  "remoteControlAtStartup": true,
+  "remoteControlAtStartup": false,
   "agentPushNotifEnabled": false
 }
+EOF
+)
+
+# Retired/unsafe auto-allow entries to strip from existing live settings.json
+# files (since permissions.allow is unioned with live entries).
+revoke_allow=$(cat <<'EOF'
+[
+  "Bash(cat:*)",
+  "Bash(head:*)",
+  "Bash(tail:*)",
+  "Bash(rg:*)",
+  "Bash(jq:*)",
+  "Bash(echo:*)",
+  "Bash(printf:*)",
+  "Bash(sort:*)",
+  "Bash(uniq:*)",
+  "Bash(tr:*)",
+  "Bash(cut:*)",
+  "Bash(dig:*)",
+  "Bash(host:*)",
+  "Bash(nslookup:*)",
+  "Bash(ping:*)",
+  "Bash(mise env:*)",
+  "Bash(chezmoi data:*)",
+  "Bash(chezmoi execute-template:*)",
+  "Bash(atuin search:*)"
+]
 EOF
 )
 
 input=$(cat)
 [ -n "$input" ] || input='{}'
 
-jq -S --argjson m "$managed" '
+jq -S --argjson m "$managed" --argjson revoke "$revoke_allow" '
   def sm_group: {"hooks": [{"type": "command", "command": "sm hook claude"}]};
   def is_sm: any(.hooks[]?; .command == "sm hook claude");
   . * ($m | del(.permissions))
-  | .permissions.allow = ((((.permissions.allow // []) + $m.permissions.allow) | unique) - $m.permissions.deny)
+  | .permissions.allow = ((((.permissions.allow // []) + $m.permissions.allow) | unique) - $m.permissions.deny - $revoke)
   | .permissions.deny = $m.permissions.deny
   | reduce ("SessionStart", "UserPromptSubmit", "PreToolUse", "Notification", "Stop", "SessionEnd") as $ev
       (.; .hooks[$ev] = ([sm_group] + ((.hooks[$ev] // []) | map(select(is_sm | not)))))
