@@ -14,4 +14,4 @@ yazi = "26" # zshrc alias, tui-launcher
 
 # Runtime for nvim: Mason's npm-based servers (vtsls, bashls, jsonls, yamlls,
 # prettierd) and copilot.lua
-node = "22"
+node = "26"
