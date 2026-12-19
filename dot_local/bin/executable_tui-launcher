@@ -10,7 +10,11 @@ case "$CHOICE" in
 *"System Monitor"*) ghostty --class=com.tui.centered --font-size=14 -e btop ;;
 *"Files"*) ghostty --class=com.tui.centered -e yazi ;;
 *"Calendar"*) ghostty --class=com.tui.centered --font-size=18 -e calendar.sh ;;
-*"Screenshot"*) grim -g "$(slurp)" - | satty --filename - ;;
+*"Screenshot"*)
+	REGION=$(slurp) || exit 0
+	# tee copies the plain shot; --auto-copy updates the clipboard after each annotation
+	grim -g "$REGION" - | tee >(wl-copy --type image/png) | satty --filename - --copy-command wl-copy --auto-copy --disable-notifications
+	;;
 *"Theme"*)
 	THEME=$(~/.local/bin/theme-switch list | walker --dmenu -p "Theme")
 	[ -n "$THEME" ] && ~/.local/bin/theme-switch "$THEME"
