@@ -18,8 +18,5 @@
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n[A-Z_]+=(?<currentValue>\\S+)"
       ]
     }
-  ],
-  "npm": {
-    "managerFilePatterns": ["/(^|/)dot_config/opencode/package\\.json$/"]
-  }
+  ]
 }
