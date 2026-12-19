@@ -1,5 +1,3 @@
-umask 027
-
 if [[ $- == *i* ]] && [ -z "$SSH_AUTH_SOCK" ]; then
     if [ -S "$XDG_RUNTIME_DIR/ssh-agent.socket" ]; then
         # openssh's ssh-agent.socket user unit (enabled by run_onchange_after_enable_services)
