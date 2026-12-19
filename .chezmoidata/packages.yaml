@@ -195,6 +195,9 @@ packages:
         - gimp # raster image editor
         - inkscape # vector graphics editor
         - tailscale # mesh VPN
+        - syncthing # P2P file sync; web UI on localhost:8384
+        - syncthingtray # tray app for syncthing
+        - syncthingtray-dolphin # syncthing actions in dolphin
         - proton-vpn-gtk-app
         - proton-vpn-cli
         - flatpak
