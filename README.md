@@ -53,6 +53,29 @@ run, then hands over to pacman's own prompt.
 
 `chezmoi init` renders `.chezmoi.toml.tmpl`, which clones `git@github.com:just-barcodes/dotfiles-private.git` to `~/.config/chezmoi-private/` and inlines its `chezmoi.toml` (git identities, etc.) into `~/.config/chezmoi/chezmoi.toml`. Re-run `chezmoi init` to pull updates to the private data.
 
+### Syncthing
+
+Optional, per machine. Pick `syncthing`, `syncthingtray` and
+`syncthingtray-dolphin` in `pkgpick`, then start the daemon as a user service:
+
+```bash
+systemctl --user enable --now syncthing.service
+```
+
+The web UI is at <http://localhost:8384>. The managed firewall drops
+unsolicited inbound traffic, so local discovery and direct incoming
+connections need these rules in `/etc/nftables.d/local.nft` (outbound and
+relayed connections work without them):
+
+```
+add rule inet filter local_input tcp dport 22000 accept
+add rule inet filter local_input udp dport { 22000, 21027 } accept
+```
+
+Then run `sudo systemctl reload nftables`. To allow only the tailnet, put
+`iifname "tailscale0"` before `tcp`/`udp` and set device addresses by hand,
+since local discovery does not work over Tailscale.
+
 ## Mise-managed dev tools
 
 `dot_config/mise/config.toml` pins the tools the dotfiles themselves need
