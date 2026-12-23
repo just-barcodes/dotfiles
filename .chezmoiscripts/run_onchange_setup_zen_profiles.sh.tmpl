@@ -5,7 +5,7 @@
 # are required: zen refuses to start with "profile cannot be loaded" if the
 # directory is missing, and registering it makes the profile visible in the manager.
 #
-# Also seeds each profile with uBlock Origin and Vimium.
+# Also seeds each profile with uBlock Origin, Vimium and ChatGPT Link Sanitizer.
 #
 # zen-browser is an optional package installed after the first apply, so this is
 # run_onchange rather than run_once: the line below changes once the binary
@@ -25,6 +25,7 @@ PROFILES=(chatgpt youtube tasks tududi)
 ADDONS=(
     "uBlock0@raymondhill.net=ublock-origin"
     "{d7742d87-e61d-4b78-b8a1-b469842139fa}=vimium-ff"
+    "chatgpt-link-sanitizer@just-barcodes=66748c21e10a4352b348"
 )
 
 if ! command -v zen-browser >/dev/null 2>&1; then
