@@ -53,6 +53,7 @@ mise:
       sops: { version: "3.13", desc: "encrypted secrets file editor (age/KMS)" }
     npm:
       "npm:@earendil-works/pi-coding-agent": { version: latest, desc: "pi coding agent CLI" }
+      "npm:@earendil-works/pi-roam": { version: latest, desc: "Pi Roam server (pi-roam); one Pi per person; needs node 26" }
       "npm:pnpm": { version: latest, desc: "fast npm alternative" }
       "npm:yarn": { version: latest, desc: "npm alternative" }
       "npm:hunkdiff": { version: latest, desc: "terminal diff viewer for agent changesets" }
